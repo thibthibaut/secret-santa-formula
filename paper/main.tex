@@ -591,6 +591,19 @@ is, whether the final assignment is a uniformly random derangement.
   for example with the algorithm of Mart\'inez, Panholzer and Prodinger
   \cite{mpp2008}, and sends each participant a private message. This is fair and
   free of frustration, but the bag and its suspense are gone.
+\item \emph{The blindfold shuffle.} Everybody is blindfolded and holds the paper with
+  their own name. The players wander around at random, and whenever two of them bump
+  into each other they swap papers. After a fixed time, say fifteen minutes, everybody
+  buys a gift for the person named on the paper in their hand; anyone holding their own
+  name means that the game starts all over again. Each collision is a transposition of
+  the papers. If every pair of players is equally likely to collide, the papers follow
+  the random transposition shuffle, which is close to a uniformly random permutation
+  after about $\frac12 n \ln n$ swaps \cite{diaconis1981}, about a dozen for ten
+  players. (A random number of collisions also takes care of parity: after exactly $k$
+  collisions the permutation has the parity of $k$.) When the game succeeds, the final
+  assignment is then essentially a uniformly random derangement, so the game is fair. It is, however, as
+  frustrating as the strict restart: the game succeeds with probability close to
+  $1/e$, so about $63\%$ of the games, each with its bruises, must be played again.
 \end{enumerate}
 
 % =====================================================================
