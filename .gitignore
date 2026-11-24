@@ -1,0 +1,13 @@
+# Python cache
+__pycache__/
+# Rust build output
+paper/sim/target/
+# Staging copy used to build paper/arxiv-submission.tar.gz (see paper/ARXIV.md)
+paper/arxiv/
+# LaTeX build by-products
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.blg
