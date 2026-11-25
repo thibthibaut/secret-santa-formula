@@ -413,8 +413,20 @@ the weight of the blocked cells is also predictable: a blocking rook always remo
 cell of weight $1/(n - c)$ and never the diagonal cell of weight $-1$. The unweighted
 rook numbers of staircase boards are Stirling numbers of the second kind; here, through
 \eqref{eq:e-stirling} below, the weights produce Stirling numbers of the first kind.
-Weighted and $q$-analogues of rook theory on Ferrers boards are developed, for example,
-in \cite{garsiaremmel1986,goldmanhaglund2000}.
+Goldman and Haglund \cite{goldmanhaglund2000} generalize the factorization theorem by
+changing how placements are counted (each rook creates new rows, or rows are weighted
+by the number of rooks they contain), and Garsia and Remmel \cite{garsiaremmel1986}
+give a $q$-analogue. In the theory of Goldman and Haglund the cells themselves are
+unweighted, so Lemma~\ref{lem:rook}, whose cell weights vary from column to column, is
+not a special case of their factorization theorems, although its proof uses the same
+column-by-column count.
+
+The same mechanism underlies a classical sampling fact: on a Ferrers board, choosing the
+entries of a permutation one at a time, starting with the most constrained position,
+gives an exactly uniform permutation and never gets stuck
+\cite[Lemma~3.2]{dgh2001}, an observation that Diaconis, Graham and Holmes attribute
+essentially to Pearson. The board of derangements is not a Ferrers board, which is why
+the Secret Santa draw can fail and is not uniform.
 \end{remark}
 
 % =====================================================================
@@ -794,13 +806,15 @@ random derangements, in particular the occurrence of 2-cycles. Crane and Dye
 White with a method for computing such probabilities. Crane and Dye state the per-outcome product for
 successful outcomes, which is analogous to Lemma~\ref{lem:outcome}, and express the
 success probability through a permanent. Mendon\c{c}a \cite{mendonca2020} studies the
-same process as a sequential importance sampling algorithm for random derangements, in
-the framework of \cite{dgh2001}. He writes its failure probability as a product of
+same process as a sequential importance sampling algorithm for random derangements. He
+writes its failure probability as a product of
 conditional probabilities, proves that it is less than $1/n$, and shows by the case
 $n = 3$ and by simulation that the output is not uniform; he gives no closed form. The
 connection between permanents of
 $0$--$1$ matrices with forbidden positions and rook polynomials is classical
-\cite{kaplanskyriordan1946,minc1978,stanleyEC1,gjw1975}. Penrice \cite{penrice1991}
+\cite{kaplanskyriordan1946,minc1978,stanleyEC1,gjw1975}; Diaconis, Graham and Holmes
+\cite{dgh2001} survey it together with statistical applications of permutations with
+restricted positions. Penrice \cite{penrice1991}
 connected derangements and permanents to gift exchanges.
 
 A series of notes in the Mathematical Gazette studies a different question about the
