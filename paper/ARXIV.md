@@ -36,7 +36,7 @@ In a Secret Santa draw, $n$ people take turns drawing names from a bag, and anyo
 - [x] Submitted as TeX source, arXiv's preferred format. arXiv compiles the PDF and also generates an HTML version.
 - [x] `main.bbl` included, and the package compiles with plain `pdflatex` (local preflight with TeX Live 2023). After uploading, check the PDF that arXiv produces.
 - [x] Figure is a vector PDF with embedded TrueType fonts (no Type 3).
-- [x] Affiliations: all three authors are independent researchers (`\address` lines, printed at the end by amsart).
+- [x] Affiliations: independent researchers (Robin Godino: Voiron, France; Thibault Scoquart and Thibaut Vercueil: Paris, France), printed at the end by amsart. Contact email: Thibaut Vercueil.
 - [ ] Endorsement: first-time submitters to math.CO may need an endorsement from an established author. arXiv tells you during submission.
 - [ ] Licence: choose one in the form. CC BY 4.0 is common.
 - [x] Code attached as arXiv ancillary files in `anc/`: `verify.py`, `conjecture_check.py`, `plot_sim.py`, `sim/`, and the Lean 4 project `lean/` (build with `lake exe cache get && lake build`).
