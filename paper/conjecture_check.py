@@ -1,4 +1,4 @@
-"""Floating-point evidence for Conjecture 13 and the constants in Remark 12.
+"""Floating-point evidence for Conjecture 14 and the constants in Remark 13.
 
 Evaluates the integral form of Theorem 2 by graded Gauss-Legendre quadrature
 (see plot_sim.py; checked there against exact rationals to ~1e-15 relative).

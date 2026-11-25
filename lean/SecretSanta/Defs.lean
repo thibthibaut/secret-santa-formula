@@ -1,6 +1,5 @@
 /-
 Shared definitions for the Secret Santa formalization.
-DO NOT EDIT without coordinating: every other file builds against these.
 
 Conventions (paper notation in brackets):
 * `m` is the number of non-last drawers, `n = m + 1` people in total.
@@ -30,17 +29,17 @@ def derSum (m : ℕ) : ℚ :=
 def hvec (m : ℕ) : Multiset ℚ :=
   (range m).val.map fun j : ℕ => 1 / ((j : ℚ) + 1)
 
-/-- Form (4): Σ_{r=0}^m (-1)^r r! (m-r)! / n! · e_r(h_m). -/
+/-- Form (2): Σ_{r=0}^m (-1)^r r! (m-r)! / n! · e_r(h_m). -/
 def esymmForm (m : ℕ) : ℚ :=
   ∑ r ∈ range (m + 1),
     (-1) ^ r * ((r.factorial * (m - r).factorial : ℕ) : ℚ) / ((m + 1).factorial : ℚ)
       * (hvec m).esymm r
 
-/-- Form (5): ∫_0^1 ∏_{j=1}^m (1 - (j+1)x/j) dx (with j shifted to j+1). -/
+/-- Form (3): ∫_0^1 ∏_{j=1}^m (1 - (j+1)x/j) dx (with j shifted to j+1). -/
 noncomputable def integralForm (m : ℕ) : ℝ :=
   ∫ x in (0 : ℝ)..1, ∏ j ∈ range m, (1 - ((j : ℝ) + 2) / ((j : ℝ) + 1) * x)
 
-/-- Form (6): (1/n!) Σ_{r=0}^m (-1)^r [n, r+1] / C(m, r). -/
+/-- Form (4): (1/n!) Σ_{r=0}^m (-1)^r [n, r+1] / C(m, r). -/
 def stirlingForm (m : ℕ) : ℚ :=
   1 / ((m + 1).factorial : ℚ) *
     ∑ r ∈ range (m + 1),

@@ -63,7 +63,12 @@ fn main() {
     let runs: u64 = args[1].parse().unwrap();
     let seed: u64 = args[2].parse().unwrap();
     let ns: Vec<usize> = args[3..].iter().map(|s| s.parse().unwrap()).collect();
-    let threads = thread::available_parallelism().map(|x| x.get()).unwrap_or(1) as u64;
+    // Each thread's seed depends on its index, so the output is reproducible only for a
+    // fixed thread count. run.sh pins SANTA_THREADS=8, the value used for sim.csv.
+    let threads: u64 = env::var("SANTA_THREADS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or_else(|| thread::available_parallelism().map(|x| x.get()).unwrap_or(1) as u64);
     println!("n,runs,failures");
     for &n in &ns {
         let handles: Vec<_> = (0..threads).map(|t| {

@@ -115,7 +115,7 @@ def stirling_form(n):
                               for r in range(n))
 
 
-# --- 6. Independent Markov-chain recursion (Section 7) ---------------------
+# --- 6. Auxiliary Markov-chain recursion (Section 8) ---------------------
 def markov(n):
     dist = {0: F(1)}
     for k in range(n, 1, -1):
@@ -189,25 +189,32 @@ def main():
         bound = 8 / m ** 2 + exp(-m / 4) / m + 0.75 ** m
         assert abs(d1) <= bound
         print(f"{n:4d}   {d1 * n * n:10.4f}               {d2 * n ** 3 / log(n):10.4f}")
-    print("[ok] Proposition 11 (asymptotics) bound holds at these n")
+    print("[ok] Proposition 12 (asymptotics) bound holds at these n")
 
-    # Proposition 11 implies p_n < 1/n for n >= 4630 (m >= 4629): with exact H_m,
-    # g(m) = (H_m - 1) m^2 / ((m+1)(m+H_m)) is increasing (each factor is), and the
-    # scaled bound m^2 (8/m^2 + e^{-m/4}/m + (3/4)^m) is decreasing for m >= 8, so
-    # g(4629) > scaled bound at 4629 suffices. e^{-m/4} <= (4/5)^m since e^{1/4} > 5/4.
-    def threshold_ok(m):
-        H = sum(F(1, j) for j in range(1, m + 1))
-        g_ = (H - 1) * m * m / ((m + 1) * (m + H))
-        return g_ > 8 + m * F(4, 5) ** m + m * m * F(3, 4) ** m
-    assert threshold_ok(4629)
-    H4629 = sum(F(1, j) for j in range(1, 4630))
-    g4629 = (H4629 - 1) * 4629 ** 2 / (4630 * (4629 + H4629))
-    H4628 = H4629 - F(1, 4629)
-    g4628 = (H4628 - 1) * 4628 ** 2 / (4629 * (4628 + H4628))
-    assert F(80001037, 10 ** 7) < g4629 < F(80001038, 10 ** 7)        # g(4629) = 8.000103...
-    assert 4629 * F(4, 5) ** 4629 + 4629 ** 2 * F(3, 4) ** 4629 < F(1, 10 ** 400)
-    assert F(799988, 10 ** 5) < g4628 < F(799989, 10 ** 5) < 8        # g(4628) = 7.99988...
-    print("[ok] Prop. 11 bound gives p_n < 1/n for all n >= 4630 (exact check at m = 4629)")
+    # Proposition 11: p_n <= (n-2)/(n-1)^2 < 1/n, with equality at n = 3.
+    assert p[3] == F(1, 4) == F(3 - 2, (3 - 1) ** 2)
+    assert all(p[n] < F(n - 2, (n - 1) ** 2) < F(1, n) for n in range(4, N + 1))
+    print(f"[ok] Proposition 11: p_n <= (n-2)/(n-1)^2 < 1/n for 3 <= n <= {N} (equality at n = 3)")
+
+    # Equation (positive): n!(n-1)! p_n as a sum of positive integer products.
+    def positive_form(n):
+        m, tot = n - 1, 0
+        for t in permutations(range(1, m + 1)):
+            if not is_derangement(t):
+                continue
+            inv = {t[i - 1]: i for i in range(1, m + 1)}
+            pr = 1
+            for c in range(1, m + 1):
+                pr *= (n - c + 1) if inv[c] > c else (n - c)
+            tot += pr
+        return tot
+    assert all(positive_form(n) == p[n] * fac(n) * fac(n - 1) for n in range(2, 10))
+    print("[ok] positive integer formula for n!(n-1)! p_n, n = 2..9")
+
+    # Cross-check with Mendonca (2020), Section 4.2: measured failure rate 0.01453(12) at n = 64.
+    p64 = esym_form(64)
+    assert abs(float(p64) - 0.01453) < 0.00012 and abs(float(p64) - 0.014530) < 5e-7
+    print(f"[ok] p_64 = {float(p64):.6f}, matching Mendonca's measured 0.01453(12)")
 
     # Section "Other ways to run the draw": exact distributions for small n.
     def outcome_dist(n):
@@ -256,7 +263,7 @@ def main():
     assert abs(fac(10) / der(10) - 2.71828) < 1e-5
     print("[ok] expected numbers of complete draws (redraw rule, strict restart)")
 
-    # Remark 14 (a draw among all of humanity): n = 8.2e9, 50-digit decimal evaluation.
+    # Remark 15 (a draw among all of humanity): n = 8.2e9, 50-digit decimal evaluation.
     from decimal import Decimal as Dd, getcontext
     getcontext().prec = 50
     gam = Dd("0.57721566490153286060651209008240243104215933593992")

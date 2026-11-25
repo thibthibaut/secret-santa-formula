@@ -47,9 +47,9 @@
 \author{Thibaut Vercueil}
 \address{Independent researcher}
 \date{November 2026}
-\subjclass[2020]{05A05, 05A15, 05A16, 05A19, 15A15, 60C05}
+\subjclass[2020]{Primary 05A05, 05A15; Secondary 05A16, 05A19, 15A15, 60C05, 68V20}
 \keywords{derangements, Secret Santa, permanents, rook theory, elementary symmetric
-  polynomials, Stirling numbers of the first kind}
+  polynomials, Stirling numbers of the first kind, formal verification, Lean}
 
 \begin{document}
 
@@ -61,16 +61,16 @@ is left with only their own name. We prove that the failure probability is
   p_n = \int_0^1 \prod_{j=1}^{n-1} \Bigl(1 - \frac{j+1}{j}\,x\Bigr) \dd x
       = \frac{1}{n!} \sum_{r=0}^{n-1} (-1)^r \frac{\stir{n}{r+1}}{\binom{n-1}{r}},
 \]
-where $\stir{n}{k}$ are the unsigned Stirling numbers of the first kind, and
-equivalently
-$p_n = \sum_r (-1)^r r!\,(n-1-r)!\, e_r(1, 1/2, \dots, 1/(n-1))/n!$.
-The sequence $p_n$ is OEIS A102262. Previously only recursive computations were known,
-together with a formula equivalent to the last one that had been inferred from a
-pattern. Following an observation of Crane and Dye, the proof writes $n!\,p_n$ as the
+where $\stir{n}{k}$ are the unsigned Stirling numbers of the first kind; equivalently,
+$p_n$ is an alternating sum of elementary symmetric polynomials of
+$1, 1/2, \dots, 1/(n-1)$. The numerators and denominators of $p_n$ are OEIS A102262 and
+A102263. Previously, recursive computations, an upper bound of order $1/n$, and a formula
+equivalent to the last one, inferred from a pattern, were known. Following an observation of Crane and Dye, the proof writes $n!\,p_n$ as the
 permanent of an explicit matrix. It then splits that matrix as the all-ones matrix plus a
 lower-triangular perturbation, and evaluates the resulting rook sum on a staircase
 board, where the weight of each column depends only on how many rooks were already
-placed. From the integral form we prove $p_n = 1/(n - 1 + H_{n-1}) + O(n^{-2})$, hence
+placed. We also show that $p_n < 1/n$ for all $n \ge 2$, and from the integral form we
+prove $p_n = 1/(n - 1 + H_{n-1}) + O(n^{-2})$, hence
 $p_n = 1/n - (\ln n)/n^2 + O(n^{-2})$. A heuristic second-order refinement accounts for
 the empirical fit $p_n \approx 1/(n + \ln n + \gamma)$ recorded in the OEIS. All
 identities are checked in exact arithmetic for $n \le 60$ and against brute-force
@@ -93,7 +93,8 @@ carries their own name the draw has failed: the papers go back into the bag, and
 whole group has to start all over again. Anyone
 who has organized such a draw knows the frustration. Let $p_n$ be the probability of
 this failure. It is far from negligible: with five friends about one draw in eight
-fails, and with ten friends about one in thirteen (Table~\ref{tab:values}).
+fails ($13\%$), and with ten friends about one in thirteen ($7.6\%$;
+Table~\ref{tab:values}).
 
 The numbers $p_n$ have been computed many times, by enumeration and by recursions
 \cite{oeisA102262,oeisA136300,parsonnet,wiekvoet2012,possiblywrong2011}. The first
@@ -105,8 +106,11 @@ alternating sum equivalent to one of our closed forms and checked it against $p_
 $p_4$. Crane and Dye \cite{cranedye2017} gave the probability of a single successful outcome as a product (their Lemma~3.1, the
 analogue of our Lemma~\ref{lem:outcome}). They also observed that these probabilities
 are products of entries of an explicit matrix, which makes the success probability a
-permanent (their Section~4). We are not aware of a published closed form for $p_n$
-with a complete proof.
+permanent (their Section~4). The same process appears as ``Algorithm~S'', a sequential
+importance sampler for random derangements, in work of Mendon\c{c}a
+\cite{mendonca2020}, who shows that it fails with probability less than $1/n$ and that
+its output is not uniform. We are not aware of a published closed form for $p_n$ with a
+complete proof.
 
 Our main result, Theorem~\ref{thm:main}, gives three equivalent closed forms: an
 alternating sum of elementary symmetric polynomials of $1, 1/2, \dots, 1/(n-1)$; a
@@ -126,8 +130,9 @@ Stirling numbers of the first kind. The proof has four steps.
   function of the Stirling numbers gives the Stirling form (Section~\ref{sec:forms}).
 \end{enumerate}
 
-The integral form is well suited to asymptotic analysis. In
-Section~\ref{sec:asymptotics} we prove $p_n = 1/(n - 1 + H_{n-1}) + O(n^{-2})$, where
+In Section~\ref{sec:asymptotics} we give a short self-contained proof of the sharper
+bound $p_n \le (n-2)/(n-1)^2 < 1/n$. The integral form is well suited to asymptotic
+analysis: we prove $p_n = 1/(n - 1 + H_{n-1}) + O(n^{-2})$, where
 $H_k$ is the $k$-th harmonic number. This determines $p_n$ up to $O(n^{-2})$, which is
 too coarse to see the constant term of the empirical formula $1/(n + \ln n + \gamma)$
 recorded in OEIS A102262 \cite{oeisA102262}. A second-order heuristic, supported by
@@ -159,11 +164,9 @@ convention $\Der(0)$ contains only the empty permutation.
 
 \begin{definition}\label{def:process}
 The \emph{Secret Santa process} on $n$ people is the random sequence
-$X_1, \dots, X_{n-1}$ defined by $B_1 = [n]$ and, for $i = 1, \dots, n-1$,
-\[
-  X_i \sim \Unif\bigl(B_i \setminus \{i\}\bigr), \qquad
-  B_{i+1} = B_i \setminus \{X_i\}.
-\]
+$X_1, \dots, X_{n-1}$ defined by $B_1 = [n]$ and, for $i = 1, \dots, n-1$: conditionally
+on $X_1, \dots, X_{i-1}$, the paper $X_i$ is uniform on $B_i \setminus \{i\}$, and
+$B_{i+1} = B_i \setminus \{X_i\}$.
 The draw \emph{fails} if $B_n = \{n\}$, and $p_n$ is the probability of failure.
 \end{definition}
 
@@ -189,11 +192,13 @@ Equivalently, in integers,
 $n!\,(n-1)!\,p_n = \sum_{r=0}^{n-1} (-1)^r \stir{n}{r+1} r!\,(n-1-r)!$.
 \end{theorem}
 
-\begin{table}[t]
+\begin{table}[tbp]
+\caption{The failure probability $p_n$ for $n \le 10$ (reduced fractions).}
+\label{tab:values}
 \centering
 \begin{tabular}{crrr}
 \toprule
-$n$ & $p_n$ & $\approx$ & $n!\,(n-1)!\,p_n$ \\
+$n$ & $p_n$ & decimal & $n!\,(n-1)!\,p_n$ \\
 \midrule
 1  & $1$                 & 1.0000 & 1 \\
 2  & $0$                 & 0.0000 & 0 \\
@@ -207,9 +212,6 @@ $n$ & $p_n$ & $\approx$ & $n!\,(n-1)!\,p_n$ \\
 10 & $160127/2116800$    & 0.0756 & 99611804160 \\
 \bottomrule
 \end{tabular}
-\medskip
-\caption{The failure probability $p_n$ for $n \le 10$ (reduced fractions).}
-\label{tab:values}
 \end{table}
 
 For example, when $n = 3$ we have $\hvec = (1, 1/2)$, so $e_0 = 1$, $e_1 = 3/2$ and
@@ -238,7 +240,8 @@ For $\tau \in \Der(m)$ and $i \in [m]$ put
 \[
   \epsilon_i(\tau) := \one\bigl[\tau^{-1}(i) > i\bigr],
 \]
-the indicator that person $i$'s own paper is still in the bag at their turn.
+the indicator that person $i$'s own paper is still in the bag at their turn. We write
+$X = \tau$ for the event $(X_1, \dots, X_m) = (\tau(1), \dots, \tau(m))$.
 
 \begin{lemma}[probability of one outcome; cf.\ {\cite[Lemma~3.1]{cranedye2017}}]
 \label{lem:outcome}
@@ -274,6 +277,16 @@ write $a = n - i + 1 \ge 2$ and use $1/(a - 1) = (1/a)\bigl(1 + 1/(a - 1)\bigr)$
 $a - 1 = n - i$. Then rename $i$ to $c$.
 \end{proof}
 
+Multiplying \eqref{eq:pulled} by $(n-1)! = \prod_{c \in [m]} (n - c)$ gives a positive
+formula for the integers of Table~\ref{tab:values}: with
+$C(\tau) := \{c \in [m] : \tau^{-1}(c) > c\}$,
+\begin{equation}\label{eq:positive}
+  n!\,(n-1)!\,p_n = \sum_{\tau \in \Der(m)} \;\prod_{c \in C(\tau)} (n - c + 1)
+  \prod_{c \in [m] \setminus C(\tau)} (n - c).
+\end{equation}
+For example, for $n = 4$ the two derangements of $[3]$ contribute $8$ and $12$, giving
+$20$.
+
 % =====================================================================
 \section{A permanent and a rook evaluation}\label{sec:permanent}
 
@@ -282,7 +295,9 @@ successful outcome as a product of entries of an explicit $n \times n$ matrix, s
 the success probability $1 - p_n$ is a permanent, and they suggested permanents as a
 route to a formula. Proposition~\ref{prop:perm} below is the corresponding statement for
 failures. Our new step is the evaluation of this permanent in Lemmas~\ref{lem:JE}
-and~\ref{lem:rook}.
+and~\ref{lem:rook}. Permanents are hard to compute in general (\#P-hard even for
+$0$--$1$ matrices \cite{valiant1979}), so such an evaluation depends on the special
+structure of $A$.
 
 The permanent of an $m \times m$ matrix $M$ is
 $\perm M = \sum_{\sigma \in S_m} \prod_{r=1}^{m} M[r, \sigma(r)]$ \cite{minc1978}. Let
@@ -330,6 +345,10 @@ given $R$ arises from exactly those $\sigma$ that extend $R$. These $\sigma$ are
 bijections between the $m - |R|$ rows and the $m - |R|$ columns not used by $R$, and
 there are $(m - |R|)!$ of them.
 \end{proof}
+
+Lemma~\ref{lem:JE} is the weighted form of the classical expansion of the permanent of
+a $0$--$1$ matrix with forbidden positions in terms of rook numbers
+\cite{kaplanskyriordan1946,riordan1958,stanleyEC1}.
 
 We apply Lemma~\ref{lem:JE} to $E := A - J$, whose entries are
 \[
@@ -391,7 +410,11 @@ factorization theorem of Goldman, Joichi and White for rook polynomials of Ferre
 boards \cite{gjw1975}. The staircase $\Sigma$ is a Ferrers board, and
 Lemma~\ref{lem:rook} is a weighted analogue of that theorem. The weights are such that
 the weight of the blocked cells is also predictable: a blocking rook always removes a
-cell of weight $1/(n - c)$ and never the diagonal cell of weight $-1$.
+cell of weight $1/(n - c)$ and never the diagonal cell of weight $-1$. The unweighted
+rook numbers of staircase boards are Stirling numbers of the second kind; here, through
+\eqref{eq:e-stirling} below, the weights produce Stirling numbers of the first kind.
+Weighted and $q$-analogues of rook theory on Ferrers boards are developed, for example,
+in \cite{garsiaremmel1986,goldmanhaglund2000}.
 \end{remark}
 
 % =====================================================================
@@ -435,7 +458,30 @@ Theorem~\ref{thm:main} proves it.
 \end{remark}
 
 % =====================================================================
-\section{Asymptotics}\label{sec:asymptotics}
+\section{Bounds and asymptotics}\label{sec:asymptotics}
+
+We start with an elementary bound that needs none of the closed forms.
+
+\begin{proposition}\label{prop:bound}
+For every $n \ge 3$, $p_n \le (n-2)/(n-1)^2 < 1/n$. Also $p_2 = 0 < 1/2$.
+\end{proposition}
+
+\begin{proof}
+The draw fails if and only if paper $n$ is never drawn by persons $1, \dots, n-1$.
+Conditionally on the history before turn $i \le n-1$ and on paper $n$ still being in
+the bag, paper $n$ is one of the $n - i + 1 - \epsilon_i \le n - i + 1$ admissible
+papers, so it is avoided with probability at most $1 - 1/(n - i + 1)$. At turn~$1$ the
+bag is full, so person~$1$'s own paper is excluded and paper $n$ is avoided with
+probability exactly $1 - 1/(n-1)$. Chaining the conditional probabilities,
+\[
+  p_n \le \frac{n-2}{n-1} \prod_{i=2}^{n-1} \frac{n-i}{n-i+1}
+      = \frac{n-2}{(n-1)^2} < \frac1n,
+\]
+since $n(n-2) < (n-1)^2$.
+\end{proof}
+
+The weaker bound $p_n < 1/n$ is Theorem~1 of \cite{mendonca2020}. For $n = 3$ the
+bound of Proposition~\ref{prop:bound} is attained ($p_3 = 1/4$).
 
 Write $a_j := 1 + 1/j \in (1, 2]$ and $f_n(x) := \prod_{j=1}^{m} (1 - a_j x)$, so that
 $p_n = \int_0^1 f_n$. The mass of $f_n$ sits near $x = 0$, where
@@ -450,8 +496,7 @@ For every $n \ge 2$, with $m = n - 1$,
   \Bigl| p_n - \frac{1}{n - 1 + H_{n-1}} \Bigr|
   \le \frac{8}{m^2} + \frac{e^{-m/4}}{m} + \Bigl(\frac34\Bigr)^{m}.
 \]
-Consequently $p_n = 1/n - (\ln n)/n^2 + O(n^{-2})$, and $p_n < 1/n$ for every
-$n \ge 4630$.
+Consequently $p_n = 1/n - (\ln n)/n^2 + O(n^{-2})$.
 \end{proposition}
 
 \begin{proof}
@@ -476,23 +521,6 @@ interval of length $3/4$, and $\bigl|\int_{1/4}^{1} f_n\bigr| \le (3/4)^m$.
 
 For the asymptotic consequence, set $c_n := H_{n-1} - 1 = \ln n + O(1)$. Then
 $1/(n + c_n) = 1/n - c_n/n^2 + O(c_n^2/n^3)$.
-
-For the threshold, note that
-$1/(m+1) - 1/(m + H_m) = (H_m - 1)/\bigl((m+1)(m+H_m)\bigr)$. Multiplying the bound by
-$m^2$, we get $p_n < 1/n$ whenever
-\[
-  g(m) := \frac{(H_m - 1)\, m^2}{(m+1)(m + H_m)} > 8 + m e^{-m/4} + m^2 (3/4)^m .
-\]
-Since $e^{1/4} > 5/4$, the right side is at most $r(m) := 8 + m (4/5)^m + m^2 (3/4)^m$.
-For $m \ge 2$ the three factors $H_m - 1$, $m/(m+1)$ and $m/(m + H_m)$ of $g$ are
-positive and increasing; the last one increases because $H_m/m$ decreases, since
-$m H_{m+1} < (m+1) H_m$ is equivalent to $m/(m+1) < H_m$. So $g$ is increasing. The
-term $m (4/5)^m$ decreases for $m \ge 5$, because $\frac{m+1}{m} \cdot \frac45 < 1$ there,
-and $m^2 (3/4)^m$ decreases for $m \ge 7$, because $\bigl(\frac{m+1}{m}\bigr)^2 \cdot
-\frac34 < 1$ there; so $r$ is decreasing for $m \ge 7$. An exact rational computation
-gives $g(4629) = 8.000103\ldots$, while $r(4629) < 8 + 10^{-400}$. Hence $g(m) > r(m)$ for
-all $m \ge 4629$, that is, for all $n \ge 4630$. (At $m = 4628$ one has
-$g(4628) = 7.99988\ldots < 8$, so this argument gives no smaller threshold.)
 \end{proof}
 
 \begin{remark}[a sharper approximation]\label{rem:sharp}
@@ -524,19 +552,15 @@ that out.
 \end{remark}
 
 \begin{conjecture}\label{conj:mono}
-For all $n \ge 2$, $p_n < 1/n$, and $(p_n)_{n \ge 3}$ is strictly decreasing.
+The sequence $(p_n)_{n \ge 3}$ is strictly decreasing.
 \end{conjecture}
 
-Both statements hold in exact arithmetic for $n \le 60$. Evaluating the explicit bound
-of Proposition~\ref{prop:asym} shows that it implies $p_n < 1/n$ for all $n \ge 4630$,
-so the first statement is reduced to a finite check of the range
-$61 \le n \le 4629$. We evaluated the integral form \eqref{eq:integral-form} in double
-precision by Gauss--Legendre quadrature. Where compared, it agrees with the exact
-values to a relative error below $10^{-15}$. The quadrature confirms both statements
-for all $n \le 4700$. The relative margins are at least $1.9 \cdot 10^{-3}$ for
-$p_n < 1/n$ and at least $2.1 \cdot 10^{-4}$ for monotonicity, far above the numerical
-error. This is evidence, not proof: a rigorous interval evaluation over the remaining
-range would settle the first statement.
+This holds in exact arithmetic for $n \le 60$. We also evaluated the integral form
+\eqref{eq:integral-form} in double precision by Gauss--Legendre quadrature; where
+compared, it agrees with the exact values to a relative error below $10^{-15}$. The
+quadrature confirms the conjecture for all $n \le 4700$, with relative margin
+$(p_n - p_{n+1})/p_n$ at least $2.1 \cdot 10^{-4}$, far above the numerical error. This
+is evidence, not proof.
 
 \begin{remark}[a draw among all of humanity]\label{rem:humanity}
 For $n = 8.2 \cdot 10^9$, roughly the world population, Proposition~\ref{prop:asym}
@@ -544,7 +568,7 @@ gives
 \[
   p_n = \frac{1}{n + 22.4 \pm 8.1} \approx 1.2195 \cdot 10^{-10},
 \]
-essentially $1/n$, a value far beyond the reach of simulation. Here $m = n - 1$, the
+essentially $1/n$, with a precision far beyond the reach of simulation. Here $m = n - 1$, the
 classical bounds $1/(2m+1) < H_m - \ln m - \gamma < 1/(2m)$ give
 $S = m + H_m = n + 22.4046\ldots$, the error in Proposition~\ref{prop:asym} is
 $\varepsilon \le 1.19 \cdot 10^{-19}$, and $|1/p_n - S| \le \varepsilon S^2/(1 -
@@ -562,9 +586,11 @@ is, whether the final assignment is a uniformly random derangement.
 
 \begin{enumerate}[label=(\alph*)]
 \item \emph{The redraw rule} (this paper). A whole draw has to be restarted with
-  probability $p_n \approx 1/n$, so the expected number of complete draws is
+  probability $p_n < 1/n$, so the expected number of complete draws is
   $1/(1 - p_n)$, which is $1.15$ for $n = 5$ and $1.08$ for $n = 10$. The rule is not
-  fair, as Crane and Dye observed \cite[Section~3]{cranedye2017}. For $n = 3$, person~1 gives to person~2 with probability $1/2$, and then the
+  fair, as Crane and Dye \cite[Section~3]{cranedye2017} and Mendon\c{c}a
+  \cite[Section~4.3]{mendonca2020} observed; the following example is in
+  \cite{mendonca2020}. For $n = 3$, person~1 gives to person~2 with probability $1/2$, and then the
   draw ends in the cycle $1 \to 2 \to 3 \to 1$ with probability $1/4$ and fails with
   probability $1/4$. Person~1 gives to person~3 with probability $1/2$, and then the
   cycle $1 \to 3 \to 2 \to 1$ is forced. Conditionally on success, the two possible
@@ -574,19 +600,18 @@ is, whether the final assignment is a uniformly random derangement.
   uniformly random permutation, and the first one without a fixed point is a uniformly
   random derangement, so this rule is perfectly fair. It is also the most frustrating:
   a draw succeeds with probability $D_n/n! \to 1/e$, where $D_n$ is the number of
-  derangements of $[n]$, so about $e \approx 2.718$ complete draws are needed on
-  average.
+  derangements of $[n]$, so about $e \approx 2.718$ attempts are needed on average.
 \item \emph{The rescue swap.} Run the redraw rule. If the last person is left with
   their own name, they swap papers with a participant~$j$ chosen uniformly among the
   others: $j$ receives paper~$n$, and person~$n$ receives $X_j$. Since $X_j \ne n$ and
   $j \ne n$, the result is always a derangement, so nobody ever has to start over. The
-  price is a slightly different, still non-uniform, distribution. Person~$j$ also
-  learns who person~$n$ is buying for, so the secret is partly broken.
+  price is a slightly different, still non-uniform, distribution. The secret is also
+  partly broken: $j$ learns whom $n$ buys for, and $n$ learns that $j$ buys for $n$.
 \item \emph{The circle.} Shuffle the participants into a random circular order; each
   gives a gift to the next. This never fails, and it is uniform over the $(n-1)!$
   cyclic permutations; Sattolo's algorithm \cite{sattolo1986} implements it in
-  software. Only single cycles occur, so no two people ever exchange gifts with each
-  other, which some groups regard as a feature.
+  software. Only single cycles occur, so (for $n \ge 3$) no two people ever exchange
+  gifts with each other, which some groups regard as a feature.
 \item \emph{The trusted computer.} A program samples a uniformly random derangement,
   for example with the algorithm of Mart\'inez, Panholzer and Prodinger
   \cite{mpp2008}, and sends each participant a private message. This is fair and
@@ -597,13 +622,14 @@ is, whether the final assignment is a uniformly random derangement.
   buys a gift for the person named on the paper in their hand; anyone holding their own
   name means that the game starts all over again. Each collision is a transposition of
   the papers. If every pair of players is equally likely to collide, the papers follow
-  the random transposition shuffle, which is close to a uniformly random permutation
-  after about $\frac12 n \ln n$ swaps \cite{diaconis1981}, about a dozen for ten
-  players. (A random number of collisions also takes care of parity: after exactly $k$
+  the random transposition shuffle, which needs about $\frac12 n \ln n$ swaps to come
+  close to a uniformly random permutation \cite{diaconis1981}: a sharp ``cutoff'',
+  about a dozen swaps for ten players, though at this size the asymptotics are only
+  indicative. (A random number of collisions also takes care of parity: after exactly $k$
   collisions the permutation has the parity of $k$.) When the game succeeds, the final
   assignment is then essentially a uniformly random derangement, so the game is fair. It is, however, as
-  frustrating as the strict restart: the game succeeds with probability close to
-  $1/e$, so about $63\%$ of the games, each with its bruises, must be played again.
+  frustrating as the strict restart: an attempt succeeds with probability close to
+  $1/e$, so about $63\%$ of the attempts, each with its bruises, must be played again.
 \end{enumerate}
 
 % =====================================================================
@@ -611,14 +637,25 @@ is, whether the final assignment is a uniformly random derangement.
 
 The scripts below are distributed with the paper. They complement the formal proof of
 Section~\ref{sec:lean}, which covers Theorem~\ref{thm:main} for all $n$, by checking the
-remaining claims. Every exact claim, including the
-threshold in Proposition~\ref{prop:asym}, is checked in rational arithmetic (and the
+remaining claims. Every exact claim is checked in rational arithmetic (and the
 constants of Remark~\ref{rem:humanity} in 50-digit decimal arithmetic) by
 \texttt{verify.py}. That script uses only the Python standard library and runs in about
 15 seconds. The floating-point evidence for Remark~\ref{rem:sharp} and
 Conjecture~\ref{conj:mono} is produced by \texttt{conjecture\_check.py}, and the
 simulation of Figure~\ref{fig:sim} by the Rust program in \texttt{sim/} together with
 \texttt{plot\_sim.py}.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig-simulation.pdf}
+\caption{Monte Carlo simulation of the Secret Santa draw against
+  Theorem~\ref{thm:main}. Top: $n p_n$ (blue, exact; consecutive values joined) and
+  the empirical frequency times $n$ (orange, with approximate 95\% normal-approximation intervals); the
+  dashed line $n p_n = 1$ corresponds to $p_n = 1/n$. Bottom: $z$-score of each simulated
+  frequency under the exact value; the shaded band is $|z| \le 2$. At $n = 2$ the exact
+  value is $0$ and no failure was observed.}
+\label{fig:sim}
+\end{figure}
 
 \begin{itemize}
 \item \emph{The process itself.} We enumerate all draw sequences of the process in the
@@ -630,21 +667,22 @@ simulation of Figure~\ref{fig:sim} by the Rust program in \texttt{sim/} together
 \item \emph{The closed forms.} Formulas \eqref{eq:esym-form},
   \eqref{eq:integral-form} (integrated exactly as a polynomial) and
   \eqref{eq:stirling-form} agree for $1 \le n \le 60$.
-\item \emph{An independent recursion.} We also compare with a Markov chain on the
+\item \emph{An auxiliary recursion.} We also compare with a Markov chain on the
   number $D$ of ``dead'' papers, those whose owner has already drawn, among the $k$
-  papers left in the bag. From $(k, D)$ the chain moves to $D + 1$ with probability
-  $(k - D)(k - D - 1)/\bigl(k(k - 1)\bigr)$, to $D - 1$ with probability $D^2/k^2$, and
-  otherwise stays at $D$. Failure is $D = 0$ at $k = 1$. A recursion of this kind
+  papers left in the bag. From $(k, D)$ the chain moves to $(k-1, D + 1)$ with
+  probability $(k - D)(k - D - 1)/\bigl(k(k - 1)\bigr)$, to $(k-1, D - 1)$ with
+  probability $D^2/k^2$, and otherwise to $(k-1, D)$. Failure is $D = 0$ at $k = 1$. A recursion of this kind
   appears in \cite{possiblywrong2011}, and a symmetry argument of the kind it needs is
   sketched for an equivalent recursion in \cite{mse2021}. The chain rests on that
   argument, which we
   do not need and do not prove here. Its values agree with Theorem~\ref{thm:main} for
-  $1 \le n \le 60$, which makes it a useful independent check.
+  $1 \le n \le 60$. Since the symmetry argument is not proved here, this is a
+  cross-check of the computations rather than independent evidence for the theorem.
 \item \emph{Simulation of the physical process.} A Rust program simulates the draw
   literally. Each person repeatedly draws a uniformly random paper from the bag and puts
   it back if it is their own, and the program records whether the last person is left
   with their own paper. The random number generator is xoshiro256++ with unbiased
-  bounded sampling, and the seed is fixed. We used $10^7$ independent draws for each of
+  bounded sampling, and the seed and the number of threads (eight) are fixed. We used $10^7$ independent draws for each of
   41 values $2 \le n \le 10^4$, and $4 \cdot 10^6$ draws for each of 5 values up to
   $n = 10^5$. Figure~\ref{fig:sim} compares the empirical failure frequencies with
   Theorem~\ref{thm:main}. For $n > 300$ the exact values are obtained by quadrature of
@@ -654,7 +692,9 @@ simulation of Figure~\ref{fig:sim} by the Rust program in \texttt{sim/} together
   the other 45 values of $n$, the $z$-scores give $\chi^2 = 54.9$ on 45 degrees of
   freedom (approximate tail probability $p \approx 0.15$, treating the standardized
   binomial counts as normal), and the largest $|z|$ is $2.60$. This is consistent with
-  pure sampling noise.
+  pure sampling noise. Independently, Mendon\c{c}a \cite[Section~4.2]{mendonca2020}
+  reports a measured failure rate of $0.01453(12)$ for $n = 64$; Theorem~\ref{thm:main}
+  gives $p_{64} = 0.014530\ldots$.
 \item \emph{No short recurrence.} No linear recurrence with polynomial coefficients of
   order at most $4$ and degree at most $6$ is satisfied by $p_1, \dots, p_{60}$. The
   corresponding linear systems over $\mathbb{Q}$ have trivial kernel. This suggests
@@ -662,17 +702,6 @@ simulation of Figure~\ref{fig:sim} by the Rust program in \texttt{sim/} together
   closed form, but it proves nothing beyond the stated range.
 \end{itemize}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{fig-simulation.pdf}
-\caption{Monte Carlo simulation of the Secret Santa draw against
-  Theorem~\ref{thm:main}. Top: $n p_n$ (blue, exact; consecutive values joined) and
-  the empirical frequency times $n$ (orange, with approximate 95\% normal-approximation intervals); the dashed
-  line $n p_n = 1$ corresponds to $p_n = 1/n$. Bottom: $z$-score of each simulated
-  frequency under the exact value; the shaded band is $|z| \le 2$. At $n = 2$ the exact
-  value is $0$ and no failure was observed.}
-\label{fig:sim}
-\end{figure}
 
 % =====================================================================
 \section{Formal verification}\label{sec:lean}
@@ -689,10 +718,10 @@ the uniform choice of Definition~\ref{def:process}; it derives it from the physi
 One turn of person $i$ facing the bag $B$ is any probability distribution $D$ satisfying
 the redraw equation
 \[
-  D = \Unif(B) \mathbin{>\!\!>\!\!=} \bigl(x \mapsto \text{if } x = i \text{ then } D
-  \text{ else } \delta_x\bigr),
+  D = \frac{1}{|B|} \Bigl( \one[i \in B]\, D + \sum_{x \in B \setminus \{i\}} \delta_x \Bigr),
 \]
-that is, ``draw uniformly from the whole bag; if it is your own paper, draw again''.
+that is, ``draw uniformly from the whole bag; if it is your own paper, draw again''. (In
+Lean this is a monadic bind of probability mass functions.)
 The theorem \texttt{isRedraw\_iff} proves that when $|B| \ge 2$ this equation has
 exactly one solution, the uniform distribution on $B \setminus \{i\}$. The draw is the
 composition of these turns, and failure means that the bag left after the first $n-1$
@@ -700,7 +729,9 @@ turns is $\{n\}$. The main theorem holds for every turn kernel satisfying the re
 equation, and \texttt{isRedraw\_redrawUnif} shows that such a kernel exists, so the
 statement is not vacuous.
 
-\begin{table}[t]
+\begin{table}[tbp]
+\caption{Correspondence between the paper and the Lean development.}
+\label{tab:lean}
 \centering
 \small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}@{}}
@@ -718,9 +749,6 @@ Forms \eqref{eq:integral-form}, \eqref{eq:stirling-form}, integer form &
 Theorem~\ref{thm:main} & \texttt{main\_theorem}, \texttt{main\_theorem\_int} \\
 \bottomrule
 \end{tabular}
-\medskip
-\caption{Correspondence between the paper and the Lean development.}
-\label{tab:lean}
 \end{table}
 
 Table~\ref{tab:lean} lists the correspondence. The proof follows the paper's route:
@@ -735,10 +763,11 @@ Mathlib's \texttt{integral\_pow}, and the Stirling form uses Mathlib's
 reader needs to check that the definitions say what the paper says. These are the
 roughly 70 lines of \texttt{Defs.lean} (the derangement sum, the three closed forms,
 the matrices $A$ and $E$, the rook sums) and the process model at the beginning of
-\texttt{Process.lean}. As a further check, evaluating the definitions reproduces
-Table~\ref{tab:values}.
+\texttt{Process.lean}. As a further check, evaluating the definitions reproduces the
+first eight rows of Table~\ref{tab:values} (the derangement sum itself for $n \le 6$).
 
-\emph{Not formalized.} Proposition~\ref{prop:asym} and its consequence in
+\emph{Not formalized.} Propositions~\ref{prop:bound} and~\ref{prop:asym}, the
+consequence of the latter in
 Remark~\ref{rem:humanity}, the examples of Section~\ref{sec:alternatives}, the
 heuristic Remark~\ref{rem:sharp}, Conjecture~\ref{conj:mono}, and the computational
 and statistical claims of Section~\ref{sec:verification}. Formalizing
@@ -764,7 +793,12 @@ random derangements, in particular the occurrence of 2-cycles. Crane and Dye
 \cite{cranedye2017} study the process in which names are drawn one at a time, crediting
 White with a method for computing such probabilities. Crane and Dye state the per-outcome product for
 successful outcomes, which is analogous to Lemma~\ref{lem:outcome}, and express the
-success probability through a permanent. The connection between permanents of
+success probability through a permanent. Mendon\c{c}a \cite{mendonca2020} studies the
+same process as a sequential importance sampling algorithm for random derangements, in
+the framework of \cite{dgh2001}. He writes its failure probability as a product of
+conditional probabilities, proves that it is less than $1/n$, and shows by the case
+$n = 3$ and by simulation that the output is not uniform; he gives no closed form. The
+connection between permanents of
 $0$--$1$ matrices with forbidden positions and rook polynomials is classical
 \cite{kaplanskyriordan1946,minc1978,stanleyEC1,gjw1975}. Penrice \cite{penrice1991}
 connected derangements and permanents to gift exchanges.
@@ -783,7 +817,9 @@ and only those who drew their own name keep their paper, and shows that the expe
 number of rounds is $n$ (the ``matching rounds problem''). None of these notes considers
 the order of the draw or the probability that the last person is stuck. Moreover, as
 Section~\ref{sec:alternatives} recalls, the sequential redraw rule does not produce a
-uniformly random derangement. The exact question of this paper also
+uniformly random derangement. Liberti and Raimondi \cite{liberti2008} study a
+different ``Secret Santa problem'', about assignments that preserve anonymity. The exact
+question of this paper also
 appears in public discussions. In \cite{mse2013} only Monte Carlo estimates are given.
 In \cite{mse2021} the same process is posed in the language of seats; the answer there
 gives a two-parameter recursion, explicitly not a closed formula, together with bounds of
@@ -791,29 +827,30 @@ order $1/n$, and the question quotes the empirical asymptotic from the OEIS.
 
 Our contribution is a complete proof of a closed form, and of its integral and Stirling
 equivalents. The key step is the weighted staircase evaluation of Lemma~\ref{lem:rook}.
-We also prove a rigorous asymptotic estimate with explicit constants.
+We also give an elementary bound $p_n < 1/n$ and a rigorous asymptotic estimate with
+explicit constants.
 
 % =====================================================================
 \section{Concluding remarks}\label{sec:conclusion}
 
 The proof is elementary, and its main theorem is now machine-checked
 (Section~\ref{sec:lean}). A natural next step is to formalize
-Proposition~\ref{prop:asym}, which would also make the threshold $n \ge 4630$ and the
-numbers of Remark~\ref{rem:humanity} formally verified.
+Propositions~\ref{prop:bound} and~\ref{prop:asym}, which would also make the numbers
+of Remark~\ref{rem:humanity} formally verified.
 
 Some questions remain open:
 \begin{enumerate}[label=(\alph*)]
 \item Prove Conjecture~\ref{conj:mono}, and prove the refined asymptotic of
   Remark~\ref{rem:sharp}.
-\item Give a combinatorial or probabilistic reason why
-  $n!\,(n-1)!\,p_n = \sum_r (-1)^r \stir{n}{r+1} r!\,(n-1-r)!$ is a nonnegative
-  integer. Is there a sign-reversing involution?
+\item The positive formula \eqref{eq:positive} and the alternating Stirling sum
+  $\sum_r (-1)^r \stir{n}{r+1} r!\,(n-1-r)!$ both equal $n!\,(n-1)!\,p_n$. Find a
+  sign-reversing involution that explains their equality directly.
 \item Find similar closed forms for variants: drawing in a random order, forbidding
   additional pairs such as couples, or computing the probability that the final
   assignment is a single cycle.
 \end{enumerate}
 
-\subsection*{Use of generative AI}
+\section*{Use of generative AI}
 This work made substantial use of generative AI. The proofs, the computations, the
 verification and simulation code, and the draft of this manuscript were produced by the
 large language model Claude Opus 5.5 (Anthropic), used through the agentic coding tool

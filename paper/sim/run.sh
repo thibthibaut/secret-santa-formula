@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Reproduces sim.csv (about 30 min on 8 cores). Seed fixed for reproducibility.
+# Reproduces sim.csv (about 30 min on 8 cores). The seeds and the thread count are fixed,
+# so the output is reproducible bit for bit.
 set -euo pipefail
+export SANTA_THREADS=8
 cd "$(dirname "$0")"
 cargo build --release -q
 SMALL=$(python3 -c "

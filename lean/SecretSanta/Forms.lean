@@ -3,8 +3,8 @@ import SecretSanta.Defs
 /-!
 # The integral and Stirling forms of Theorem 2
 
-* `esymmForm_eq_integralForm`: form (4) equals form (5);
-* `esymmForm_eq_stirlingForm`: form (4) equals form (6);
+* `esymmForm_eq_integralForm`: form (2) equals form (3);
+* `esymmForm_eq_stirlingForm`: form (2) equals form (4);
 * `intForm_eq`: the integer form equals `n! (n-1)! p_n`.
 -/
 

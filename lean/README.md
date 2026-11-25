@@ -15,8 +15,8 @@ Toolchain `leanprover/lean4:v4.37.0-rc1`, Mathlib `v4.37.0-rc1` (pinned in `lean
 | Lemma 5, Prop 6 | `derSum_eq_permanent`, `A_eq_one_add_E` | `Perm.lean` |
 | Lemma 7 | `permanent_one_add` | `JE.lean` |
 | Lemma 8 | `rookSum_E` | `Rook.lean` |
-| (4) | `derSum_eq_esymmForm` | `Main.lean` |
-| (5), (6), integer form | `esymmForm_eq_integralForm`, `esymmForm_eq_stirlingForm`, `intForm_eq` | `Forms.lean` |
+| (2) | `derSum_eq_esymmForm` | `Main.lean` |
+| (3), (4), integer form | `esymmForm_eq_integralForm`, `esymmForm_eq_stirlingForm`, `intForm_eq` | `Forms.lean` |
 | **Theorem 2** | `main_theorem`, `main_theorem_int` | `Main.lean` |
 
 What to check by eye: the definitions in `Defs.lean` and the first ~180 lines of
@@ -33,5 +33,5 @@ definitions against Table 1 of the paper.
 'SecretSanta.derSum_eq_esymmForm' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-Not formalized: Proposition 11 (asymptotics; planned later phase), Remark 12 (heuristic),
-Conjecture 13 (open).
+Not formalized: Proposition 11 (the bound p_n < 1/n) and Proposition 12 (asymptotics), both
+planned for a later phase; Remark 13 (heuristic); Conjecture 14 (open).

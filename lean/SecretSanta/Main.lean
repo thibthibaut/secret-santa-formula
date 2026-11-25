@@ -1,5 +1,5 @@
 /-
-Theorem 2 (glue). Depends on the parallel files; compiled once they are done.
+Theorem 2.
 -/
 import SecretSanta.JE
 import SecretSanta.Rook
@@ -11,7 +11,7 @@ open Finset
 
 namespace SecretSanta
 
-/-- Form (4): the derangement sum of Lemma 4 equals the e_r sum. -/
+/-- Form (2): the derangement sum of Lemma 4 equals the e_r sum. -/
 theorem derSum_eq_esymmForm (m : ℕ) : derSum m = esymmForm m := by
   rw [derSum_eq_permanent, A_eq_one_add_E, permanent_one_add, esymmForm, Finset.sum_div]
   refine Finset.sum_congr rfl fun r hr => ?_
@@ -21,7 +21,7 @@ theorem derSum_eq_esymmForm (m : ℕ) : derSum m = esymmForm m := by
   ring
 
 /-- **Theorem 2.** For the Secret Santa draw with redraws on `n = m + 1` people (any turn kernel
-satisfying the redraw equation), the failure probability equals forms (4), (5) and (6). -/
+satisfying the redraw equation), the failure probability equals forms (2), (3) and (4). -/
 theorem main_theorem (m : ℕ) (turn : Finset (Fin (m + 1)) → Fin (m + 1) → PMF (Fin (m + 1)))
     (hturn : ∀ B i, 2 ≤ B.card → IsRedraw B i (turn B i)) :
     failProb m turn = ENNReal.ofReal (esymmForm m : ℝ) ∧
