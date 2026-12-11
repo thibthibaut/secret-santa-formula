@@ -263,22 +263,27 @@ def main():
     assert abs(fac(10) / der(10) - 2.71828) < 1e-5
     print("[ok] expected numbers of complete draws (redraw rule, strict restart)")
 
-    # Remark 15 (a draw among all of humanity): n = 8.2e9, 50-digit decimal evaluation.
-    from decimal import Decimal as Dd, getcontext
-    getcontext().prec = 50
-    gam = Dd("0.57721566490153286060651209008240243104215933593992")
-    n_h = Dd(8_200_000_000); m_h = n_h - 1
-    lnm = m_h.ln()
-    H_lo, H_hi = lnm + gam + 1 / (2 * m_h + 1), lnm + gam + 1 / (2 * m_h)  # H_m - ln m - gamma in (1/(2m+1), 1/(2m))
-    eps = Dd(8) / m_h ** 2 + (-m_h / 4).exp() / m_h + Dd("0.75") ** 1000  # (3/4)^m < (3/4)^1000
-    assert eps < Dd("1.19e-19")
-    for H_ in (H_lo, H_hi):
-        S_ = m_h + H_
-        assert abs(S_ - n_h - Dd("22.4046")) < Dd("0.0001")
-        assert eps * S_ ** 2 / (1 - eps * S_) < Dd("8.1")
-        assert abs(1 / S_ - Dd("1.2195e-10")) < Dd("0.0001e-10")
-        assert abs(1 - n_h / S_ - Dd("2.7e-9")) < Dd("0.05e-9")
-    print("[ok] humanity: 1/p_n = n + 22.4 +- 8.1, p_n ~ 1.2195e-10, relative shift 2.7e-9")
+    # Section "Not all successful draws are equally likely": Lemma (successful outcomes)
+    # and Proposition (most likely / least likely = n - 1), against the brute-force process.
+    for n in range(3, 8):
+        d = outcome_dist(n)
+        succ = {k: v for k, v in d.items() if k != "fail"}
+        ders = [t for t in permutations(range(1, n + 1)) if all(t[i] != i + 1 for i in range(n))]
+        assert sorted(succ) == sorted(ders)
+        for t, pr in succ.items():
+            inv = {t[i]: i + 1 for i in range(n)}
+            w = F(1)
+            for c in range(1, n):
+                if inv[c] > c:
+                    w *= 1 + F(1, n - c)
+            assert pr == w / fac(n)
+        lo, hi = min(succ.values()), max(succ.values())
+        assert hi / lo == n - 1
+        assert succ[tuple(list(range(2, n + 1)) + [1])] == lo
+        assert succ[tuple([n] + list(range(1, n)))] == hi
+    tot4 = sum(v for k, v in outcome_dist(4).items() if k != "fail")
+    assert sorted(v / tot4 * 31 for k, v in outcome_dist(4).items() if k != "fail") == [2, 3, 3, 3, 3, 3, 4, 4, 6]
+    print("[ok] successful outcomes: product formula, max/min = n - 1 for 3 <= n <= 7; n = 4: 2,3,3,3,3,3,4,4,6 /31")
 
     g = 0.5772156649015329
     for n in (60, 100, 1000):

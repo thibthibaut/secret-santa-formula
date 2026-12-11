@@ -8,8 +8,9 @@ whose name matches the main file, so the bibliography is fixed exactly as built 
 To rebuild the package after editing `main.tex` or `refs.bib`:
 `latexmk -pdf main.tex`, copy the new `main.bbl` and the files into `arxiv/`, then
 `tar czf arxiv-submission.tar.gz -C arxiv main.tex main.bbl fig-simulation.pdf anc`.
-As a local preflight, the package was test-compiled with plain `pdflatex` and no BibTeX: it gives 14 pages
-with no undefined references.
+The current package (2026-12-11: humanity remark removed, Section 7 on the bias of the redraw
+rule added) was rebuilt with Tectonic: 15 pages, no undefined references. It has not been
+re-checked with plain `pdflatex` since; do that before submitting.
 
 **Title**
 The probability that the last Secret Santa drawer is left with their own name
@@ -22,7 +23,7 @@ Robin Godino, Thibault Scoquart, Thibaut Vercueil
 **MSC class:** 05A05, 05A15 (primary); 05A16, 05A19, 15A15, 60C05, 68V20 (secondary)
 
 **Comments**
-14 pages, 1 figure. Lean 4 formalization of the main theorem, verification and simulation code included as ancillary files. This work made substantial use of generative AI; see the statement at the end of the paper.
+15 pages, 1 figure. Lean 4 formalization of the main theorem, verification and simulation code included as ancillary files. This work made substantial use of generative AI; see the statement at the end of the paper.
 
 **Abstract** (plain text with TeX math, as the arXiv form expects)
 
@@ -34,7 +35,7 @@ In a Secret Santa draw, $n$ people take turns drawing names from a bag, and anyo
 - [x] Significant use of generative AI reported in the paper ("Use of generative AI" statement).
 - [ ] Every author has read the paper and accepts full responsibility for it. Per arXiv: each author must "individually take full responsibility for all its contents, irrespective of how the contents were generated". Only the authors themselves can tick this box.
 - [x] Submitted as TeX source, arXiv's preferred format. arXiv compiles the PDF and also generates an HTML version.
-- [x] `main.bbl` included, and the package compiles with plain `pdflatex` (local preflight with TeX Live 2023). After uploading, check the PDF that arXiv produces.
+- [ ] `main.bbl` included; re-run the plain `pdflatex` preflight on the 2026-12-11 package (the previous one passed with TeX Live 2023). After uploading, check the PDF that arXiv produces.
 - [x] Figure is a vector PDF with embedded TrueType fonts (no Type 3).
 - [x] Affiliations: independent researchers (Robin Godino: Voiron, France; Thibault Scoquart and Thibaut Vercueil: Paris, France), printed at the end by amsart. Contact email: Thibaut Vercueil.
 - [ ] Endorsement: first-time submitters to math.CO may need an endorsement from an established author. arXiv tells you during submission.
