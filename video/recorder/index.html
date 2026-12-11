@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narration Studio</title>
+<style>
+  :root {
+    --bg: #12141C; --panel: #1A1D27; --line: #2A2E3A; --fg: #ECE8E1; --dim: #7C8293;
+    --gold: #FECF03; --green: #7BD88F; --red: #FF6B6B; --teal: #4FD1C5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: auto 1fr; height: 100vh; }
+  header { grid-column: 1 / 3; display: flex; gap: 18px; align-items: center; padding: 10px 16px;
+    border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .grow { flex: 1; }
+  header label, header select { font-size: 13px; color: var(--dim); }
+  select { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  .progress { font-variant-numeric: tabular-nums; font-size: 14px; }
+  .bar { width: 160px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 8px; }
+  .bar > div { height: 100%; background: var(--green); width: 0; }
+  nav { overflow-y: auto; border-right: 1px solid var(--line); padding: 8px 0; }
+  nav h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 14px 14px 4px; }
+  nav button { display: flex; gap: 8px; width: 100%; text-align: left; background: none; border: 0; color: var(--fg);
+    padding: 5px 14px; font-size: 13px; cursor: pointer; line-height: 1.3; }
+  nav button:hover { background: #20242f; }
+  nav button.current { background: #2a2f3d; }
+  nav .dot { flex: 0 0 10px; height: 10px; border-radius: 50%; margin-top: 3px; border: 2px solid var(--dim); }
+  nav .done .dot { background: var(--green); border-color: var(--green); }
+  nav .txt { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: #c9c5bd; }
+  main { display: flex; flex-direction: column; min-height: 0; padding: 14px 22px; gap: 12px; overflow: hidden; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; flex: 1; min-height: 0; grid-template-rows: auto 1fr; }
+  video { width: 100%; max-height: 38vh; background: #000; border-radius: 8px; object-fit: contain; }
+  .novideo { display: none; color: var(--dim); font-size: 13px; text-align: center; padding: 8px; }
+  .prompter { overflow-y: auto; padding: 4px 6px; }
+  .prev, .next { color: var(--dim); font-size: 20px; line-height: 1.45; margin: 6px 0; font-family: Georgia, "Times New Roman", serif; }
+  .cur { font-size: 34px; line-height: 1.45; margin: 14px 0; font-family: Georgia, "Times New Roman", serif;
+    border-left: 4px solid var(--gold); padding-left: 16px; }
+  .meta { color: var(--dim); font-size: 13px; }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+  .btn { background: #262b38; color: var(--fg); border: 1px solid #353b4b; border-radius: 8px; padding: 9px 14px;
+    font-size: 14px; cursor: pointer; }
+  .btn:hover { background: #2f3546; }
+  .btn kbd { font-size: 11px; color: var(--dim); margin-left: 6px; font-family: inherit; }
+  .rec { background: #4a1f24; border-color: #7a2c34; font-weight: 600; min-width: 140px; }
+  .rec.on { background: var(--red); color: #1a0c0e; border-color: var(--red); }
+  .meter { width: 180px; height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+  .meter > div { height: 100%; width: 0; background: var(--green); transition: width 60ms linear; }
+  .meter.clip > div { background: var(--red); }
+  .status { font-size: 13px; color: var(--dim); min-width: 220px; font-variant-numeric: tabular-nums; }
+  .status.ok { color: var(--green); } .status.err { color: var(--red); }
+  .timer { font-variant-numeric: tabular-nums; color: var(--red); font-weight: 600; min-width: 48px; }
+  .help { font-size: 12px; color: var(--dim); }
+  @media (max-width: 800px) { body { grid-template-columns: 1fr; } nav { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Narration Studio</h1>
+  <span class="progress" id="progress">–</span><span class="bar"><div id="bar"></div></span>
+  <span class="grow"></span>
+  <label>Microphone <select id="mic"></select></label>
+  <label><input type="checkbox" id="ns"> noise suppression</label>
+  <label><input type="checkbox" id="adv" checked> next line after saving</label>
+  <label><input type="checkbox" id="clip" checked> play video clip while recording</label>
+</header>
+<nav id="nav"></nav>
+<main>
+  <div class="stage">
+    <div>
+      <video id="vid" muted playsinline preload="auto"></video>
+      <div class="novideo" id="novideo">This chapter's video is not rendered yet; the prompter still works.</div>
+    </div>
+    <div class="prompter">
+      <div class="meta" id="where"></div>
+      <div class="prev" id="prev"></div>
+      <div class="cur" id="cur"></div>
+      <div class="next" id="next"></div>
+      <div class="meta" id="info"></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="btn rec" id="recBtn">● Record<kbd>Space</kbd></button>
+    <span class="timer" id="timer"></span>
+    <div class="meter" id="meter"><div></div></div>
+    <button class="btn" id="playBtn">▶ My take<kbd>P</kbd></button>
+    <button class="btn" id="georgeBtn">▶ George<kbd>G</kbd></button>
+    <button class="btn" id="clipBtn">▶ Clip<kbd>V</kbd></button>
+    <button class="btn" id="prevBtn">←</button>
+    <button class="btn" id="nextBtn">→</button>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="help">Space: record / stop (each stop saves a take; the last take wins, all takes are kept). ← →: previous / next line. P: play your take. G: play George. V: play the video clip.
+    Leave a short breath before and after each line; silence at the edges is trimmed automatically.</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let lines = [], idx = 0, stream = null, recorder = null, chunks = [], recStart = 0, timerId = null;
+let audioCtx = null, analyser = null, meterId = null, player = new Audio(), clipStop = null;
+
+function fmt(s) { return s == null ? "–" : s.toFixed(1) + " s"; }
+
+async function load() {
+  const r = await fetch("/api/lines");
+  const d = await r.json();
+  if (d.error) { $("cur").textContent = d.error; return; }
+  lines = d.lines;
+  const saved = Number(localStorage.getItem("studio.idx") || 0);
+  idx = Math.min(Math.max(0, saved), lines.length - 1);
+  renderNav(); show();
+}
+
+function renderNav() {
+  const nav = $("nav"); nav.innerHTML = "";
+  let ch = -1;
+  lines.forEach((ln, i) => {
+    if (ln.chapter !== ch) {
+      ch = ln.chapter;
+      const h = document.createElement("h3"); h.textContent = "Chapter " + ch; nav.appendChild(h);
+    }
+    const b = document.createElement("button");
+    b.className = (ln.take ? "done " : "") + (i === idx ? "current" : "");
+    b.innerHTML = '<span class="dot"></span><span class="txt"></span>';
+    b.querySelector(".txt").textContent = ln.text;
+    b.onclick = () => { if (!recording()) { idx = i; show(); } };
+    nav.appendChild(b);
+  });
+  const done = lines.filter((l) => l.take).length;
+  $("progress").textContent = `${done} / ${lines.length} lines recorded`;
+  $("bar").style.width = (100 * done / lines.length) + "%";
+  const cur = nav.querySelector(".current"); if (cur) cur.scrollIntoView({ block: "nearest" });
+}
+
+function show() {
+  localStorage.setItem("studio.idx", String(idx));
+  const ln = lines[idx], p = lines[idx - 1], n = lines[idx + 1];
+  $("where").textContent = `Chapter ${ln.chapter} · line ${ln.k + 1} · ${idx + 1} of ${lines.length}`;
+  $("prev").textContent = p && p.chapter === ln.chapter ? p.text : "";
+  $("cur").textContent = ln.text;
+  $("next").textContent = n && n.chapter === ln.chapter ? n.text : (n ? "(next chapter) " + n.text : "");
+  $("info").textContent = `George: ${fmt(ln.speech)} · your take: ${fmt(ln.take)}` + (ln.takes ? ` · ${ln.takes} take(s) recorded` : "");
+  $("status").textContent = ""; $("status").className = "status";
+  const v = $("vid");
+  if (ln.video) {
+    const src = `/video/ch${String(ln.chapter).padStart(2, "0")}.mp4`;
+    v.style.display = ""; $("novideo").style.display = "none";
+    if (!v.src.endsWith(src)) v.src = src;
+    const seek = () => { v.currentTime = ln.start + 0.05; };
+    if (v.readyState >= 1) seek(); else v.onloadedmetadata = seek;
+  } else { v.style.display = "none"; $("novideo").style.display = "block"; v.removeAttribute("src"); }
+  renderNav();
+}
+
+function playClip() {
+  const ln = lines[idx], v = $("vid");
+  if (!ln.video) return;
+  if (clipStop) clearInterval(clipStop);
+  v.currentTime = ln.start; v.play();
+  clipStop = setInterval(() => { if (v.currentTime >= ln.end + 0.2) { v.pause(); clearInterval(clipStop); clipStop = null; } }, 50);
+}
+
+async function getStream() {
+  if (stream) return stream;
+  const dev = $("mic").value;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: {
+    deviceId: dev ? { exact: dev } : undefined, channelCount: 1,
+    echoCancellation: false, autoGainControl: false, noiseSuppression: $("ns").checked } });
+  audioCtx = new AudioContext();
+  analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048;
+  audioCtx.createMediaStreamSource(stream).connect(analyser);
+  startMeter();
+  await listMics();
+  return stream;
+}
+
+function resetStream() {
+  if (recording()) return;
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null; if (audioCtx) audioCtx.close(); audioCtx = null;
+}
+
+function startMeter() {
+  const buf = new Float32Array(2048), m = $("meter");
+  cancelAnimationFrame(meterId);
+  const tick = () => {
+    if (!analyser) return;
+    analyser.getFloatTimeDomainData(buf);
+    let peak = 0, sum = 0;
+    for (const x of buf) { const a = Math.abs(x); peak = Math.max(peak, a); sum += x * x; }
+    const rms = Math.sqrt(sum / buf.length);
+    m.firstElementChild.style.width = Math.min(100, rms * 400) + "%";
+    m.classList.toggle("clip", peak > 0.98);
+    meterId = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+async function listMics() {
+  const sel = $("mic"), keep = sel.value;
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+  sel.innerHTML = devs.map((d) => `<option value="${d.deviceId}">${d.label || "microphone"}</option>`).join("");
+  if (keep) sel.value = keep;
+}
+
+function recording() { return recorder && recorder.state === "recording"; }
+
+async function toggleRecord() {
+  if (recording()) { recorder.stop(); return; }
+  player.pause();
+  try { await getStream(); } catch (e) { setStatus("Microphone not available: " + e.message, "err"); return; }
+  const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+  recorder = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 192000 } : {});
+  chunks = [];
+  const lineAtStart = idx;
+  recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => { clearInterval(timerId); $("timer").textContent = ""; $("recBtn").classList.remove("on");
+    $("recBtn").innerHTML = "● Record<kbd>Space</kbd>"; save(lineAtStart, new Blob(chunks, { type: recorder.mimeType })); };
+  recorder.start();
+  recStart = performance.now();
+  $("recBtn").classList.add("on"); $("recBtn").innerHTML = "■ Stop<kbd>Space</kbd>";
+  timerId = setInterval(() => { $("timer").textContent = ((performance.now() - recStart) / 1000).toFixed(1) + " s"; }, 100);
+  setStatus("recording…");
+  if ($("clip").checked) playClip();
+}
+
+async function save(i, blob) {
+  const ln = lines[i];
+  setStatus("saving…");
+  try {
+    const r = await fetch(`/api/save/${ln.id}`, { method: "POST", body: blob });
+    const d = await r.json();
+    if (!d.ok) { setStatus("Not saved: " + d.error, "err"); return; }
+    ln.take = d.take; ln.takes = d.takes;
+    setStatus(`Saved take ${d.takes} (${fmt(d.take)})`, "ok");
+    if ($("adv").checked && i === idx && idx < lines.length - 1) { idx++; show(); setStatus(`Saved previous line (${fmt(d.take)})`, "ok"); }
+    else { show(); setStatus(`Saved take ${d.takes} (${fmt(d.take)})`, "ok"); }
+  } catch (e) { setStatus("Not saved: " + e.message, "err"); }
+}
+
+function setStatus(t, cls) { $("status").textContent = t; $("status").className = "status " + (cls || ""); }
+
+function playTake() { const ln = lines[idx]; if (!ln.take) { setStatus("No take yet for this line."); return; }
+  player.src = `/take/${ln.id}.wav?t=${Date.now()}`; player.play(); }
+function playGeorge() { player.src = `/george/${lines[idx].id}`; player.play(); }
+
+$("recBtn").onclick = toggleRecord;
+$("playBtn").onclick = playTake;
+$("georgeBtn").onclick = playGeorge;
+$("clipBtn").onclick = playClip;
+$("prevBtn").onclick = () => { if (!recording() && idx > 0) { idx--; show(); } };
+$("nextBtn").onclick = () => { if (!recording() && idx < lines.length - 1) { idx++; show(); } };
+$("mic").onchange = resetStream; $("ns").onchange = resetStream;
+for (const id of ["adv", "clip", "ns"]) {
+  const v = localStorage.getItem("studio." + id); if (v !== null) $(id).checked = v === "1";
+  $(id).addEventListener("change", () => localStorage.setItem("studio." + id, $(id).checked ? "1" : "0"));
+}
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); toggleRecord(); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); $("nextBtn").click(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); $("prevBtn").click(); }
+  else if (e.key === "p" || e.key === "P") playTake();
+  else if (e.key === "g" || e.key === "G") playGeorge();
+  else if (e.key === "v" || e.key === "V") playClip();
+});
+navigator.mediaDevices?.enumerateDevices && listMics();
+load();
+</script>
+</body>
+</html>

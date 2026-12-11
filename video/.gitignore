@@ -1,0 +1,17 @@
+# Python environment and caches
+.venv/
+__pycache__/
+# Renders and intermediate files (large)
+build/
+renders/
+scenes/*.mp4
+scenes/*.srt
+scenes/*.storyboard*.png
+scenes/*.png
+*.pcm
+# Final video artifacts are large; keep them out of git
+secret-santa.mp4
+secret-santa*.mp4
+audio/narration_raw/
+audio/archive_gemini/
+audio/recordings/

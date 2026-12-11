@@ -11,3 +11,16 @@ paper/arxiv/
 *.fls
 *.fdb_latexmk
 *.blg
+# Secrets (OpenRouter key for the narration voice)
+.env
+# Video: only the sources are versioned; renders, voice cache and venv stay local
+video/.venv/
+video/build/
+video/audio/
+video/scenes/voice
+video/secret-santa.mp4
+video/secret-santa.srt
+video/**/__pycache__/
+# Internal working notes for the video (not published)
+video/HANDOFF.md
+video/PLAN.md
